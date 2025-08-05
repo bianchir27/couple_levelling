@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Couple Levelling: O Oráculo da Rotina</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            background-image: url('https://www.transparenttextures.com/patterns/dark-matter.png');
+        }
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+        .card {
+            background-color: rgba(42, 39, 39, 0.8);
+            border: 1px solid #4a4a4a;
+            backdrop-filter: blur(5px);
+        }
+        .btn-mission {
+            transition: all 0.2s ease-in-out;
+            background-color: #3a3a3a;
+            border: 1px solid #5a5a5a;
+        }
+        .btn-mission:hover {
+            background-color: #4a4a4a;
+            border-color: #7a7a7a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .btn-veto {
+            background-color: #6d28d9;
+            border: 1px solid #8b5cf6;
+        }
+        .btn-veto:disabled {
+            background-color: #3730a3;
+            border-color: #4f46e5;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .ce-positive {
+            color: #22c55e;
+            text-shadow: 0 0 5px #22c55e;
+        }
+        .ce-negative {
+            color: #ef4444;
+            text-shadow: 0 0 5px #ef4444;
+        }
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            color: #facc15;
+            border-bottom-color: #facc15;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #22c55e;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.5s, transform 0.5s;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, -10px);
+        }
+        .toast.error {
+            background-color: #ef4444;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="container mx-auto max-w-7xl">
+
+        <!-- Título -->
+        <header class="text-center mb-6">
+            <h1 class="text-4xl md:text-6xl font-cinzel font-bold text-yellow-300" style="text-shadow: 0 0 10px #facc15, 0 0 20px #facc15;">Couple Levelling</h1>
+            <p class="text-xl font-cinzel text-gray-400">O Oráculo da Rotina</p>
+        </header>
+
+        <!-- Navegação por Abas -->
+        <nav class="flex justify-center border-b border-gray-700 mb-8">
+            <button class="tab-btn active" data-tab="dashboard">Painel</button>
+            <button class="tab-btn" data-tab="logs">Livro de Registros</button>
+            <button class="tab-btn" data-tab="settings">Configurações</button>
+        </nav>
+
+        <!-- Conteúdo das Abas -->
+        <main>
+            <!-- Aba do Painel -->
+            <div id="dashboard" class="tab-content active">
+                <section id="main-dashboard" class="card rounded-lg p-6 mb-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-center shadow-lg">
+                    <div>
+                        <h2 id="player1NameDisplay" class="text-2xl font-cinzel text-blue-400">Herói 1</h2>
+                        <p id="player1CE" class="text-4xl font-bold">0 CE</p>
+                        <button id="vetoPlayer1" class="btn-mission btn-veto rounded-md px-4 py-2 mt-2 text-sm w-full">Usar Carta Veto</button>
+                    </div>
+                    <div class="border-t-2 md:border-t-0 md:border-x-2 border-gray-600 px-6">
+                        <h2 class="text-2xl font-cinzel text-yellow-400">Tesouro da Sincronia</h2>
+                        <p id="totalCE" class="text-2xl font-bold">Total: 0 CE</p>
+                        <p id="treasureValue" class="text-5xl font-bold text-green-400" style="text-shadow: 0 0 8px #4ade80;">R$ 0,00</p>
+                    </div>
+                    <div>
+                        <h2 id="player2NameDisplay" class="text-2xl font-cinzel text-red-400">Heroína 2</h2>
+                        <p id="player2CE" class="text-4xl font-bold">0 CE</p>
+                        <button id="vetoPlayer2" class="btn-mission btn-veto rounded-md px-4 py-2 mt-2 text-sm w-full">Usar Carta Veto</button>
+                    </div>
+                </section>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div id="player1-col"></div>
+                    <div id="player2-col"></div>
+                </div>
+                
+                <section class="mt-8">
+                    <h2 class="text-3xl font-cinzel text-center mb-4 text-yellow-300">Conquistas & Tesouros Raros</h2>
+                    <div id="achievements-section" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                </section>
+            </div>
+
+            <!-- Aba do Livro de Registros -->
+            <div id="logs" class="tab-content">
+                <section>
+                    <h2 class="text-3xl font-cinzel text-center mb-4 text-gray-400">O Livro de Registros</h2>
+                    <div id="activity-log" class="card rounded-lg p-4 h-[50vh] overflow-y-auto shadow-inner"></div>
+                </section>
+            </div>
+
+            <!-- Aba de Configurações -->
+            <div id="settings" class="tab-content">
+                <section class="card rounded-lg p-6">
+                    <h2 class="text-3xl font-cinzel text-center mb-6 text-gray-400">Altar da Maleabilidade</h2>
+                    
+                    <div id="settings-form"></div>
+
+                    <div class="mt-8 border-t border-gray-600 pt-6 text-center">
+                         <h3 class="text-xl font-cinzel text-yellow-500 mb-4">Controles da Campanha</h3>
+                         <div class="flex flex-col md:flex-row gap-4 justify-center">
+                            <button id="exportCSV" class="btn-mission bg-blue-800 hover:bg-blue-700 border-blue-600 text-white rounded-md px-6 py-2">Exportar para CSV</button>
+                            <button id="resetCycle" class="btn-mission bg-red-800 hover:bg-red-700 border-red-600 text-white rounded-md px-6 py-2">Iniciar Novo Ciclo Lunar</button>
+                         </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para Missões Complexas -->
+    <div id="missionModal" class="fixed inset-0 z-50 items-center justify-center hidden">
+        <div class="modal-backdrop fixed inset-0"></div>
+        <div class="card rounded-lg p-8 z-10 w-11/12 md:w-1/3">
+            <h3 id="modalTitle" class="text-2xl font-cinzel mb-4"></h3>
+            <div id="modalBody"></div>
+            <div class="flex justify-end gap-4 mt-6">
+                <button id="modalCancel" class="btn-mission rounded-md px-4 py-2">Cancelar</button>
+                <button id="modalConfirm" class="btn-mission bg-green-700 hover:bg-green-600 border-green-500 rounded-md px-4 py-2">Confirmar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+<script>
+// --- CONFIGURAÇÃO INICIAL DO JOGO ---
+const missionDefinitions = {
+    main: [
+        { id: 'gym', name: '🏋️ A Forja do Corpo', description: 'Treino na academia.', type: 'options', options: [
+            { label: 'Treino em Casal', value: 25 },
+            { label: 'Treino Individual', value: 20 },
+            { label: 'Faltou ao Treino', value: -40 }
+        ]},
+        { id: 'study', name: '📚 O Tomo do Saber', description: 'Sessão de estudos.', type: 'input', unit: 'horas' },
+        { id: 'chocolate', name: '🍫 O Feitiço Doceamargo', description: 'Ceder à tentação.', value: -40, type: 'simple' }
+    ],
+    secondary: [
+        { id: 'stairs', name: '🦿 Stairway to Heaven', description: '20 min no simulador de escada.', value: 9, type: 'simple' },
+        { id: 'weight', name: '⚖️ A Maldição de Sobedesce', description: 'Resultado da pesagem semanal.', type: 'options', options: [
+            { label: 'Perdeu 2kg+', value: 100 },
+            { label: 'Ganhou 2kg+', value: -150 }
+        ]},
+        { id: 'skincare', name: '✨ Pelis Sedosos', description: 'Rotina diária de skin care.', value: 1, type: 'simple' },
+        { id: 'pills', name: '💊 Pílulas do Sucesso', description: 'Tomar todos os remédios (heroína).', value: 0.3, type: 'simple', player: 2 },
+        { id: 'veggies', name: '🥗 O Elixir de Vidaplenus', description: 'Adicionar legumes/frutas/vegetais.', value: 0.6, type: 'simple' },
+        { id: 'duolingo', name: '🦉 Legenduo', description: 'Realizar a ofensiva do Duolingo.', value: 0.1, type: 'simple' },
+        { id: 'reading', name: '📖 Leitura por Prazer', description: 'Ler por 20+ minutos.', value: 6, type: 'simple' },
+        { id: 'hobby', name: '💡 Ofício do Sábio', description: '45+ min em hobby de aprendizado.', value: 9, type: 'simple' },
+        { id: 'water', name: '💧 Bênção da Hidratação', description: 'Beber 3 litros de água.', value: 3, type: 'simple' },
+        { id: 'healthy_meal', name: '🍱 Banquete Saudável', description: 'Comer apenas o planejado.', value: 6, type: 'simple' },
+        { id: 'sleep', name: '😴 Repouso do Herói', description: 'Dormir e acordar no horário.', value: 3, type: 'simple' },
+        { id: 'clean', name: '🧹 Ritual da Ordem', description: 'Ambiente principal organizado.', value: 6, type: 'simple' },
+        { id: 'planning', name: '🗓️ Oráculo Semanal', description: 'Planejar a semana juntos.', value: 24, type: 'simple' }
+    ]
+};
+
+const achievements = [
+    { id: 'willpower', name: 'Força de Vontade', reward: 75, requirement: '7 dias consecutivos de Academia.' },
+    { id: 'healthy_month', name: 'Mês Saudável', reward: 100, requirement: 'Registro completo no Yazio e meta de calorias.' },
+    { id: 'combo', name: 'Combo de Hábitos', reward: 9, requirement: 'Completar 3+ missões secundárias no mesmo dia.' },
+    { id: 'gold_month', name: 'Mês de Ouro', reward: 250, requirement: 'Terminar o mês com saldo positivo nos gastos.' }
+];
+
+// --- ESTADO DO JOGO ---
+let gameState = {};
+
+function getDefaultGameState() {
+    const missionSettings = {};
+    [...missionDefinitions.main, ...missionDefinitions.secondary].forEach(mission => {
+        if (mission.type === 'simple') {
+            missionSettings[mission.id] = mission.value;
+        } else if (mission.type === 'options') {
+            missionSettings[mission.id] = mission.options.map(opt => opt.value);
+        }
+    });
+
+    return {
+        player1: { name: 'Herói 1', ce: 0, vetoUsed: false },
+        player2: { name: 'Heroína 2', ce: 0, vetoUsed: false },
+        log: [],
+        settings: {
+            conversionRate: 3,
+            missions: missionSettings
+        }
+    };
+}
+
+
+// --- ELEMENTOS DO DOM ---
+const player1Col = document.getElementById('player1-col');
+const player2Col = document.getElementById('player2-col');
+const player1NameDisplay = document.getElementById('player1NameDisplay');
+const player2NameDisplay = document.getElementById('player2NameDisplay');
+const player1CE = document.getElementById('player1CE');
+const player2CE = document.getElementById('player2CE');
+const totalCE = document.getElementById('totalCE');
+const treasureValue = document.getElementById('treasureValue');
+const activityLog = document.getElementById('activity-log');
+const modal = document.getElementById('missionModal');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+const modalConfirm = document.getElementById('modalConfirm');
+const modalCancel = document.getElementById('modalCancel');
+const achievementsSection = document.getElementById('achievements-section');
+const settingsForm = document.getElementById('settings-form');
+const toast = document.getElementById('toast');
+
+// --- FUNÇÕES DE ESTADO E UI ---
+
+function saveState() {
+    localStorage.setItem('coupleLevellingState', JSON.stringify(gameState));
+}
+
+function loadState() {
+    const savedState = localStorage.getItem('coupleLevellingState');
+    if (savedState) {
+        gameState = JSON.parse(savedState);
+        // Garante que novas missões ou configurações sejam adicionadas ao estado salvo
+        const defaultState = getDefaultGameState();
+        gameState.settings = { ...defaultState.settings, ...gameState.settings };
+        gameState.settings.missions = { ...defaultState.settings.missions, ...gameState.settings.missions };
+    } else {
+        gameState = getDefaultGameState();
+    }
+}
+
+function updateUI() {
+    // Nomes
+    player1NameDisplay.textContent = gameState.player1.name;
+    player2NameDisplay.textContent = gameState.player2.name;
+
+    // Pontos CE
+    player1CE.textContent = `${parseFloat(gameState.player1.ce.toFixed(2))} CE`;
+    player2CE.textContent = `${parseFloat(gameState.player2.ce.toFixed(2))} CE`;
+    player1CE.className = `text-4xl font-bold ${gameState.player1.ce >= 0 ? 'ce-positive' : 'ce-negative'}`;
+    player2CE.className = `text-4xl font-bold ${gameState.player2.ce >= 0 ? 'ce-positive' : 'ce-negative'}`;
+
+    // Total e Tesouro
+    const combinedCE = gameState.player1.ce + gameState.player2.ce;
+    totalCE.textContent = `Total: ${parseFloat(combinedCE.toFixed(2))} CE`;
+    const treasure = combinedCE > 0 ? combinedCE / gameState.settings.conversionRate : 0;
+    treasureValue.textContent = `R$ ${treasure.toFixed(2).replace('.', ',')}`;
+
+    // Botões de Veto
+    document.getElementById('vetoPlayer1').disabled = gameState.player1.vetoUsed;
+    document.getElementById('vetoPlayer2').disabled = gameState.player2.vetoUsed;
+
+    renderLog();
+    saveState();
+}
+
+function renderLog() {
+    activityLog.innerHTML = '';
+    if (gameState.log.length === 0) {
+        activityLog.innerHTML = '<p class="text-gray-500 text-center">A jornada começa agora...</p>';
+    } else {
+        [...gameState.log].forEach((entry, index) => {
+            const p = document.createElement('div');
+            p.className = `flex justify-between items-center border-b border-gray-700 py-2 text-sm ${entry.ceChange >= 0 ? 'text-green-400' : 'text-red-400'}`;
+            const sign = entry.ceChange >= 0 ? '+' : '';
+            p.innerHTML = `
+                <div>
+                    <span class="font-bold">${entry.playerName}</span>: ${entry.missionName} (<span class="font-semibold">${sign}${parseFloat(entry.ceChange.toFixed(2))} CE</span>)
+                    <span class="block text-xs text-gray-500">${new Date(entry.timestamp).toLocaleString('pt-BR')}</span>
+                </div>
+                <button class="text-red-500 hover:text-red-300 font-bold text-xl px-2" onclick="deleteLogEntry(${index})">&times;</button>
+            `;
+            activityLog.prepend(p);
+        });
+    }
+}
+
+function showToast(message, isError = false) {
+    toast.textContent = message;
+    toast.className = `toast show ${isError ? 'error' : ''}`;
+    setTimeout(() => {
+        toast.className = 'toast';
+    }, 3000);
+}
+
+// --- FUNÇÕES DE LÓGICA DO JOGO ---
+
+function addCE(player, missionName, ceChange) {
+    const playerName = gameState[player].name;
+    gameState[player].ce += ceChange;
+    gameState.log.push({ 
+        player, 
+        playerName, 
+        missionName, 
+        ceChange, 
+        timestamp: new Date().toISOString() 
+    });
+    updateUI();
+}
+
+function deleteLogEntry(index) {
+    if (!confirm('Tem certeza que deseja apagar este registro? A ação não pode ser desfeita.')) return;
+    
+    const entry = gameState.log[index];
+    if (entry) {
+        // Reverte o CE
+        gameState[entry.player].ce -= entry.ceChange;
+        // Remove do log
+        gameState.log.splice(index, 1);
+        showToast("Registro apagado com sucesso.");
+        updateUI();
+    }
+}
+
+function getMissionValue(missionId, optionIndex = null) {
+    const mission = [...missionDefinitions.main, ...missionDefinitions.secondary].find(m => m.id === missionId);
+    if (!mission) return 0;
+
+    const setting = gameState.settings.missions[missionId];
+    if (mission.type === 'simple') {
+        return setting;
+    }
+    if (mission.type === 'options' && optionIndex !== null) {
+        return setting[optionIndex];
+    }
+    return 0;
+}
+
+function createMissionCard(mission, player) {
+    const card = document.createElement('div');
+    card.className = 'card rounded-lg p-4 flex flex-col justify-between';
+    
+    let missionHTML = `
+        <div>
+            <h4 class="text-lg font-bold font-cinzel">${mission.name}</h4>
+            <p class="text-sm text-gray-400 mb-3">${mission.description}</p>
+        </div>
+    `;
+
+    const btn = document.createElement('button');
+    btn.className = 'btn-mission rounded-md px-4 py-2 mt-2 w-full';
+    btn.textContent = 'Registrar';
+    btn.onclick = () => handleMissionClick(mission, player);
+
+    card.innerHTML = missionHTML;
+    card.appendChild(btn);
+
+    return card;
+}
+
+function handleMissionClick(mission, player) {
+    if (mission.type === 'simple') {
+        addCE(player, mission.name, getMissionValue(mission.id));
+    } else {
+        openModal(mission, player);
+    }
+}
+
+function openModal(mission, player) {
+    modalTitle.textContent = mission.name;
+    modalBody.innerHTML = '';
+
+    if (mission.type === 'options') {
+        mission.options.forEach((opt, index) => {
+            const value = getMissionValue(mission.id, index);
+            modalBody.innerHTML += `
+                <label class="flex items-center p-2 rounded-md hover:bg-gray-700 cursor-pointer">
+                    <input type="radio" name="missionOption" value="${value}" class="mr-3" ${index === 0 ? 'checked' : ''}>
+                    <span>${opt.label} (${value > 0 ? '+' : ''}${value} CE)</span>
+                </label>
+            `;
+        });
+    } else if (mission.type === 'input') {
+        modalBody.innerHTML = `
+            <label class="block text-sm text-gray-400 mb-2">Informe a quantidade (${mission.unit}):</label>
+            <input type="number" id="modalInput" class="bg-gray-800 border border-gray-600 rounded-md p-2 w-full focus:outline-none focus:ring-2 focus:ring-yellow-500" step="0.5" value="1">
+        `;
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    modalConfirm.onclick = () => {
+        if (mission.type === 'options') {
+            const selectedValue = document.querySelector('input[name="missionOption"]:checked').value;
+            addCE(player, mission.name, parseFloat(selectedValue));
+        } else if (mission.type === 'input') {
+            const inputValue = parseFloat(document.getElementById('modalInput').value);
+            if (isNaN(inputValue)) return;
+            if (mission.id === 'study') {
+                let ceChange = 0;
+                if (inputValue > 1) ceChange = (inputValue - 1) * 20;
+                else if (inputValue < 1 && inputValue >= 0) ceChange = -30;
+                addCE(player, `${mission.name} (${inputValue}h)`, ceChange);
+            }
+        }
+        closeModal();
+    };
+}
+
+function closeModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+function useVeto(player) {
+    if (gameState[player].vetoUsed) return;
+    const lastNegativeLogIndex = gameState.log.map((l, i) => (l.player === player && l.ceChange < 0) ? i : -1).filter(i => i !== -1).pop();
+    
+    if (lastNegativeLogIndex !== undefined) {
+        const logEntry = gameState.log[lastNegativeLogIndex];
+        const reversedCE = -logEntry.ceChange;
+        gameState[player].ce += reversedCE;
+        gameState[player].vetoUsed = true;
+        
+        gameState.log.push({
+            player,
+            playerName: gameState[player].name,
+            missionName: `📜 Carta Veto usada em "${logEntry.missionName}"`,
+            ceChange: reversedCE,
+            timestamp: new Date().toISOString()
+        });
+        showToast("Carta Veto usada com sucesso!");
+        updateUI();
+    } else {
+        showToast("Nenhuma penalidade encontrada para anular.", true);
+    }
+}
+
+function renderPlayerColumn(player, container) {
+    container.innerHTML = '';
+    const playerName = gameState[player].name;
+
+    const title = document.createElement('h2');
+    title.className = `text-3xl font-cinzel text-center mb-4 ${player === 'player1' ? 'text-blue-400' : 'text-red-400'}`;
+    title.textContent = `Missões de ${playerName}`;
+    container.appendChild(title);
+
+    const mainMissionsGrid = document.createElement('div');
+    mainMissionsGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+    missionDefinitions.main.forEach(m => mainMissionsGrid.appendChild(createMissionCard(m, player)));
+    
+    const secondaryMissionsGrid = document.createElement('div');
+    secondaryMissionsGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+    missionDefinitions.secondary.forEach(m => {
+        if (m.player && m.player !== (player === 'player1' ? 1 : 2)) return;
+        secondaryMissionsGrid.appendChild(createMissionCard(m, player));
+    });
+
+    container.innerHTML += '<h3 class="text-xl font-cinzel text-yellow-500 mt-6 mb-2">Principais</h3>';
+    container.appendChild(mainMissionsGrid);
+    container.innerHTML += '<h3 class="text-xl font-cinzel text-yellow-500 mt-6 mb-2">Secundárias</h3>';
+    container.appendChild(secondaryMissionsGrid);
+}
+
+function renderAchievements() {
+    achievementsSection.innerHTML = '';
+    achievements.forEach(ach => {
+        const card = document.createElement('div');
+        card.className = 'card rounded-lg p-4 text-center';
+        card.innerHTML = `
+            <h4 class="text-lg font-bold font-cinzel text-yellow-200">${ach.name}</h4>
+            <p class="text-sm text-gray-400">${ach.requirement}</p>
+            <p class="text-xl font-bold ce-positive mt-2">+${ach.reward} CE</p>
+            <button class="btn-mission rounded-md px-4 py-2 mt-3 w-full text-sm" onclick="claimAchievement('${ach.reward}')">Resgatar</button>
+        `;
+        achievementsSection.appendChild(card);
+    });
+}
+
+function claimAchievement(reward) {
+    const player = prompt("Para qual jogador resgatar a conquista? (1 ou 2)");
+    if (player === '1') addCE('player1', 'Conquista Resgatada', parseInt(reward));
+    else if (player === '2') addCE('player2', 'Conquista Resgatada', parseInt(reward));
+}
+
+function renderSettings() {
+    settingsForm.innerHTML = '';
+    
+    // Configurações Gerais
+    let generalHTML = `<h3 class="text-xl font-cinzel text-yellow-500 mb-4">Geral</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center mb-6">
+            <label for="conversionRate" class="text-gray-300">Taxa de Conversão (CE para R$ 1,00)</label>
+            <input type="number" id="conversionRate" value="${gameState.settings.conversionRate}" class="bg-gray-800 border border-gray-600 rounded-md p-2 w-full">
+        </div>`;
+
+    // Nomes dos Jogadores
+    generalHTML += `<h3 class="text-xl font-cinzel text-yellow-500 mb-4">Jogadores</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center mb-6">
+            <label for="player1Name" class="text-gray-300">Nome do Herói 1</label>
+            <input type="text" id="player1Name" value="${gameState.player1.name}" class="bg-gray-800 border border-gray-600 rounded-md p-2 w-full">
+            <label for="player2Name" class="text-gray-300">Nome da Heroína 2</label>
+            <input type="text" id="player2Name" value="${gameState.player2.name}" class="bg-gray-800 border border-gray-600 rounded-md p-2 w-full">
+        </div>`;
+    
+    // Missões
+    let missionsHTML = '<h3 class="text-xl font-cinzel text-yellow-500 mb-4 border-t border-gray-600 pt-4">Valores das Missões</h3>';
+    [...missionDefinitions.main, ...missionDefinitions.secondary].forEach(mission => {
+        missionsHTML += `<div class="mb-4 p-2 border-b border-gray-700">
+            <p class="font-bold">${mission.name}</p>`;
+        if (mission.type === 'simple') {
+            missionsHTML += `<div class="flex items-center gap-4">
+                <label class="text-sm text-gray-400">Valor em CE:</label>
+                <input type="number" data-mission-id="${mission.id}" value="${getMissionValue(mission.id)}" class="bg-gray-800 border border-gray-600 rounded-md p-1 w-24">
+            </div>`;
+        } else if (mission.type === 'options') {
+            mission.options.forEach((opt, index) => {
+                missionsHTML += `<div class="flex items-center gap-4 mt-1">
+                    <label class="text-sm text-gray-400 w-32">${opt.label}:</label>
+                    <input type="number" data-mission-id="${mission.id}" data-option-index="${index}" value="${getMissionValue(mission.id, index)}" class="bg-gray-800 border border-gray-600 rounded-md p-1 w-24">
+                </div>`;
+            });
+        }
+        missionsHTML += `</div>`;
+    });
+
+    settingsForm.innerHTML = generalHTML + missionsHTML;
+    addSettingsListeners();
+}
+
+function addSettingsListeners() {
+    document.getElementById('conversionRate').addEventListener('change', e => {
+        gameState.settings.conversionRate = parseFloat(e.target.value) || 3;
+        updateUI();
+    });
+    document.getElementById('player1Name').addEventListener('change', e => {
+        gameState.player1.name = e.target.value;
+        renderPlayerColumn('player1', player1Col);
+        updateUI();
+    });
+    document.getElementById('player2Name').addEventListener('change', e => {
+        gameState.player2.name = e.target.value;
+        renderPlayerColumn('player2', player2Col);
+        updateUI();
+    });
+
+    document.querySelectorAll('#settings-form input[data-mission-id]').forEach(input => {
+        input.addEventListener('change', e => {
+            const missionId = e.target.dataset.missionId;
+            const optionIndex = e.target.dataset.optionIndex;
+            const value = parseFloat(e.target.value);
+
+            if (optionIndex !== undefined) {
+                gameState.settings.missions[missionId][parseInt(optionIndex)] = value;
+            } else {
+                gameState.settings.missions[missionId] = value;
+            }
+            saveState();
+            showToast("Valor da missão atualizado!");
+        });
+    });
+}
+
+function exportToCSV() {
+    let csvContent = "data:text/csv;charset=utf-8,";
+    csvContent += "Resumo da Campanha\r\n";
+    csvContent += `Jogador 1,${gameState.player1.name},${gameState.player1.ce.toFixed(2)} CE\r\n`;
+    csvContent += `Jogador 2,${gameState.player2.name},${gameState.player2.ce.toFixed(2)} CE\r\n`;
+    const combinedCE = gameState.player1.ce + gameState.player2.ce;
+    const treasure = combinedCE > 0 ? combinedCE / gameState.settings.conversionRate : 0;
+    csvContent += `Tesouro Total,"R$ ${treasure.toFixed(2)}"\r\n\r\n`;
+    
+    csvContent += "Timestamp,Jogador,Missão,Alteração CE\r\n";
+
+    gameState.log.forEach(entry => {
+        const row = [
+            new Date(entry.timestamp).toLocaleString('pt-BR'),
+            entry.playerName,
+            `"${entry.missionName.replace(/"/g, '""')}"`, // Escape quotes
+            entry.ceChange.toFixed(2)
+        ].join(',');
+        csvContent += row + "\r\n";
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "couple_levelling_log.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// --- INICIALIZAÇÃO E EVENT LISTENERS ---
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadState();
+    
+    renderPlayerColumn('player1', player1Col);
+    renderPlayerColumn('player2', player2Col);
+    renderAchievements();
+    renderSettings();
+    updateUI();
+
+    // Navegação por Abas
+    document.querySelectorAll('.tab-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            const tabId = button.dataset.tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            button.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        });
+    });
+
+    // Botões de Veto
+    document.getElementById('vetoPlayer1').addEventListener('click', () => useVeto('player1'));
+    document.getElementById('vetoPlayer2').addEventListener('click', () => useVeto('player2'));
+
+    // Controles da Campanha
+    document.getElementById('resetCycle').addEventListener('click', () => {
+        if (confirm('Tem certeza que deseja iniciar um novo ciclo? Todos os Cristais de Esforço e Cartas Veto serão resetados.')) {
+            const p1Name = gameState.player1.name;
+            const p2Name = gameState.player2.name;
+            gameState = getDefaultGameState();
+            gameState.player1.name = p1Name;
+            gameState.player2.name = p2Name;
+            
+            renderPlayerColumn('player1', player1Col);
+            renderPlayerColumn('player2', player2Col);
+            renderSettings();
+            updateUI();
+            showToast("Novo Ciclo Lunar iniciado!");
+        }
+    });
+    document.getElementById('exportCSV').addEventListener('click', exportToCSV);
+
+    // Modal
+    modalCancel.addEventListener('click', closeModal);
+    modal.querySelector('.modal-backdrop').addEventListener('click', closeModal);
+});
+
+</script>
+
+</body>
+</html>
